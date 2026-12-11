@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Naam Jap Counter | नाम जप</title>
+<meta name="claude:search" content="A divine Naam Jap and mala counter. Tap to chant a Hindu deity’s name such as Radha Rani, Krishna, Ram, Shiva or Hanuman: flowers special to that deity bloom on every tap, the name glows inside a pink ring, an optional voice speaks the name, and the phone vibrates after each mala of 108. Shows a live jap timer, a Hindu Panchang calendar (tithi, paksha, nakshatra, Vikram Samvat, festivals), daily and total statistics. Warm saffron, gold and lotus-pink look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600&display=swap">
+<style>
+:root{
+  --bg1:#fff3dc;--bg2:#ffd2a6;--glow:rgba(255,190,90,.55);--ink:#3a1620;--muted:#85605a;--lotus:#d6336c;--gold:#b8860b;--peacock:#0e7c86;
+  --card:rgba(255,255,255,.7);--line:rgba(184,134,11,.35);--track:rgba(214,51,108,.28);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#1a0f1e;--bg2:#3b1526;--glow:rgba(246,198,106,.28);--ink:#ffeed8;--muted:#cfa9a0;--lotus:#ff6b9a;--gold:#f6c66a;--peacock:#4cc3cc;--card:rgba(255,255,255,.07);--line:rgba(246,198,106,.35);--track:rgba(255,107,154,.3)}}
+:root[data-theme="dark"]{--bg1:#1a0f1e;--bg2:#3b1526;--glow:rgba(246,198,106,.28);--ink:#ffeed8;--muted:#cfa9a0;--lotus:#ff6b9a;--gold:#f6c66a;--peacock:#4cc3cc;--card:rgba(255,255,255,.07);--line:rgba(246,198,106,.35);--track:rgba(255,107,154,.3)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Mukta",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;
+  background:radial-gradient(ellipse 80% 45% at 50% 22%,var(--glow),transparent 70%),linear-gradient(var(--bg1),var(--bg2));background-color:var(--bg1)}
+main{max-width:460px;margin:0 auto;padding:14px 16px 44px}
+h1{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:1.5rem;margin:2px 0;text-align:center;color:var(--gold)}
+.date{text-align:center;color:var(--muted);font-size:.92rem;margin:0 0 10px}
+.names{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
+.chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit;text-align:center;line-height:1.2}
+.chip b{display:block;font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:1.05rem}
+.chip small{color:var(--muted);font-size:.72rem}
+.chip[aria-pressed="true"]{background:var(--lotus);border-color:var(--gold);color:#fff;box-shadow:0 0 0 2px var(--gold)}
+.chip[aria-pressed="true"] small{color:#ffe3ec}
+.dial{position:relative;width:min(80vw,330px);aspect-ratio:1;margin:12px auto 6px}
+.dial::before{content:"";position:absolute;inset:-8%;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--glow) 0 6deg,transparent 6deg 15deg);-webkit-mask:radial-gradient(circle,transparent 55%,#000 56%,transparent 72%);mask:radial-gradient(circle,transparent 55%,#000 56%,transparent 72%);opacity:.8}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.tap{position:absolute;inset:11%;border-radius:50%;border:3px solid var(--gold);cursor:pointer;color:#fff;touch-action:manipulation;user-select:none;-webkit-user-select:none;padding:10px;
+  background:radial-gradient(circle at 35% 28%,#ff9fbd,var(--lotus) 58%,#9c1445);box-shadow:0 10px 30px rgba(214,51,108,.4),inset 0 0 24px rgba(255,255,255,.25);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .08s}
+.tap:active{transform:scale(.96)}
+.tap:focus-visible{outline:3px solid var(--peacock);outline-offset:5px}
+.nm{font-family:"Tiro Devanagari Hindi",serif;line-height:1.15;text-align:center;text-shadow:0 2px 8px rgba(80,0,30,.45)}
+.en{font-size:.78rem;opacity:.9}
+.cn{display:flex;align-items:baseline;gap:6px;line-height:1}
+.cn b{font-size:4.4rem;font-weight:600;font-variant-numeric:tabular-nums;display:inline-block;text-shadow:0 3px 14px rgba(80,0,30,.5)}
+.cn small{font-size:1rem;opacity:.85}
+.cn b.pop{animation:pop .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.7)}55%{transform:scale(1.35) translateY(-8px);text-shadow:0 0 22px #fff,0 0 40px var(--gold)}100%{transform:scale(1)}}
+.bub{position:absolute;left:50%;top:46%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:1.1rem;color:#a3174a;background:radial-gradient(circle at 30% 28%,#fff,rgba(255,255,255,.35) 38%,rgba(255,182,210,.5));border:1.5px solid rgba(255,255,255,.85);box-shadow:inset -4px -6px 10px rgba(214,51,108,.25),0 4px 14px rgba(214,51,108,.3);opacity:0;animation:bub 1.3s ease-out forwards}
+@keyframes bub{0%{transform:translate(0,0) scale(.4);opacity:0}15%{opacity:1;transform:translate(0,-10px) scale(1)}100%{transform:translate(var(--bx),-190px) scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cn b.pop{animation:none}.bub{animation-duration:.5s;--bx:0px!important}}
+.hd{color:var(--lotus);font-family:"Tiro Devanagari Hindi",serif;font-size:1.1rem;margin:-6px 0 10px;text-align:center}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+.big{font-family:"Tiro Devanagari Hindi",serif;font-size:1.35rem;color:var(--lotus);line-height:1.35}
+.sm{color:var(--muted);font-size:.88rem;margin-top:2px}
+.fest{display:inline-block;margin-top:8px;background:linear-gradient(90deg,var(--gold),var(--lotus));color:#fff;border-radius:999px;padding:3px 14px;font-weight:600}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;text-align:left}
+.pg div{border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:.92rem}
+.pg span{display:block;color:var(--muted);font-size:.74rem}
+.chead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.chead b{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:1.1rem;text-align:center;line-height:1.25}
+.chead small{display:block;color:var(--muted);font-family:"Mukta",sans-serif;font-size:.78rem}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cg .w{text-align:center;color:var(--gold);font-size:.74rem;padding:2px 0}
+.dc{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:3px 0 2px;font:inherit;cursor:pointer;line-height:1.15;min-height:50px}
+.dc b{display:block;font-size:.95rem;font-weight:600}
+.dc small{display:block;font-size:.66rem;color:var(--muted)}
+.dc.sun b{color:var(--lotus)}
+.dc.pur{background:rgba(246,198,106,.3)}
+.dc.ama{background:rgba(120,120,170,.28)}
+.dc.ek small{color:var(--peacock);font-weight:600}
+.dc.fs::after{content:"";display:block;width:5px;height:5px;border-radius:50%;background:var(--lotus);margin:1px auto 0}
+.dc.today{outline:2px solid var(--gold);outline-offset:-1px}
+.dc.sel{background:var(--lotus);border-color:var(--lotus)}
+.dc.sel b,.dc.sel small{color:#fff}
+.dc:focus-visible{outline:3px solid var(--peacock)}
+.cd{margin-top:10px}
+.fl{position:absolute;inset:0;pointer-events:none;z-index:3}
+.f{position:absolute;left:50%;top:50%;font-size:2rem;opacity:0;animation:bloom 1.7s ease-out forwards}
+@keyframes bloom{0%{transform:translate(-50%,-50%) scale(0) rotate(0);opacity:0}18%{transform:translate(-50%,-50%) scale(1.25) rotate(calc(var(--r)*.2));opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.85) rotate(var(--r));opacity:0}}
+.flash{animation:fl .9s}@keyframes fl{0%{box-shadow:0 0 0 0 var(--gold)}100%{box-shadow:0 0 0 46px transparent}}
+.toast{min-height:1.6em;text-align:center;color:var(--gold);font-weight:600}
+.timer{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:6px 0}
+.timer .t{font-size:1.9rem;font-weight:600;font-variant-numeric:tabular-nums;color:var(--peacock)}
+.timer small{display:block;color:var(--muted);font-size:.78rem}
+button.s{font:inherit;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 16px;cursor:pointer}
+button.s:focus-visible,.chip:focus-visible,input:focus-visible{outline:3px solid var(--peacock);outline-offset:2px}
+button.warn{border-color:var(--lotus);color:var(--lotus)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.opts{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 14px}
+label.sw{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.95rem}
+label.sw input{width:20px;height:20px;accent-color:var(--lotus)}
+h2{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:1.25rem;color:var(--gold);margin:22px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.stat b{display:block;font-size:1.45rem;color:var(--lotus);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.84rem}
+.bars{display:flex;gap:6px;align-items:flex-end;height:120px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 6px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.72rem;color:var(--muted)}
+.bar i{display:block;width:100%;max-width:30px;border-radius:6px 6px 2px 2px;background:linear-gradient(var(--gold),var(--lotus));min-height:3px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)}
+.li:last-child{border:0}.li span:last-child{color:var(--muted);font-variant-numeric:tabular-nums}
+.add{display:flex;gap:8px;margin-top:18px}
+.add input{flex:1;min-width:0;font:inherit;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.note{color:var(--muted);font-size:.8rem;text-align:center;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.f{animation-duration:.6s;--dx:0px!important;--dy:-30px!important}.flash{animation:none}.tap{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>🪷 नाम जप 🪷</h1>
+  <p class="date" id="date"></p>
+  <p class="hd" id="hdate"></p>
+  <div class="names" id="names" role="group" aria-label="Choose a name to chant"></div>
+
+  <div class="dial" id="dial">
+    <svg viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="57" fill="none" stroke="var(--track)" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.1 3.2"/>
+      <circle id="prog" cx="60" cy="60" r="57" fill="none" stroke="var(--gold)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="0 360"/>
+    </svg>
+    <button class="tap" id="tap" aria-label="Count one jap"><span class="nm" id="nm"></span><span class="en" id="en"></span><span class="cn"><b id="cnum">0</b><small>/ 108</small></span></button>
+    <div class="fl" id="fl" aria-hidden="true"></div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="timer">
+    <div><div class="t" id="tm">00:00:00</div><small id="since">Timer starts with your first jap</small></div>
+    <button class="s" id="tbtn">Pause</button>
+  </div>
+
+  <div class="opts">
+    <label class="sw"><input type="checkbox" id="voice"> 🔊 AI voice speaks the name on every tap</label>
+    <label class="sw"><input type="checkbox" id="vibMala"> 📳 Vibrate after every mala</label>
+    <label class="sw"><input type="checkbox" id="vibTap"> Light buzz on every tap</label>
+  </div>
+  <div class="row"><button class="s" id="undo">Undo</button><button class="s warn" id="reset">Reset this name</button></div>
+
+  <h2>आज का पंचांग</h2>
+  <div class="pcard" id="pcard" aria-live="polite"></div>
+  <h2>हिन्दू पंचांग कैलेंडर</h2>
+  <div class="chead"><button class="s" id="pPrev" type="button" aria-label="Previous month">‹</button><b id="cTitle"></b><button class="s" id="pNext" type="button" aria-label="Next month">›</button></div>
+  <div class="cg" id="cg"></div>
+  <div class="pcard cd" id="cdet"></div>
+  <p class="note">पू = पूर्णिमा, अ = अमावस्या, शु/कृ = शुक्ल/कृष्ण पक्ष की तिथि। गुलाबी बिंदु = बड़ा पर्व। Panchang is calculated on your device from sun and moon positions (Lahiri ayanamsa, amanta months, tithi at about 6 AM). It can differ slightly from printed panchangs and does not mark adhik maas, so check your local pandit for vrat and muhurat.</p>
+
+  <h2>आपके जप की गिनती</h2>
+  <div class="grid">
+    <div class="stat"><b id="sTodayJ">0</b><span>Today’s jap</span></div>
+    <div class="stat"><b id="sTodayT">00:00:00</b><span>Today’s jap time</span></div>
+    <div class="stat"><b id="sTotalJ">0</b><span>Total jap (all names)</span></div>
+    <div class="stat"><b id="sTotalT">00:00:00</b><span>Total jap time</span></div>
+    <div class="stat"><b id="sMalas">0</b><span>Total malas</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>Day streak</span></div>
+  </div>
+  <h2>पिछले 7 दिन</h2>
+  <div class="bars" id="bars"></div>
+  <h2>नाम के अनुसार</h2>
+  <div class="list" id="list"></div>
+
+  <form class="add" onsubmit="return false">
+    <input id="newName" placeholder="Add your own name (e.g. श्री हरि)" maxlength="30" aria-label="Add your own name">
+    <button class="s" id="addBtn" type="button">Add</button>
+  </form>
+  <p class="note">One mala = 108 jap. Vibration works on most Android phones; iPhones don’t let web pages vibrate, so you’ll see a glow instead. The voice uses your device’s Hindi voice. Everything is saved on this device.</p>
+</main>
+
+<script>
+(function(){
+  var BASE=[
+    {id:'radha',hi:'राधा',en:'Radha'},{id:'radhe',hi:'राधे राधे',en:'Radhe Radhe'},
+    {id:'radharani',hi:'श्री राधा रानी',en:'Shri Radha Rani'},{id:'jairadhe',hi:'जय श्री राधे',en:'Jai Shri Radhe'},
+    {id:'radhakrishna',hi:'राधा कृष्ण',en:'Radha Krishna'},{id:'radhavallabh',hi:'श्री राधा वल्लभ',en:'Radha Vallabh'},
+    {id:'krishna',hi:'श्री कृष्ण',en:'Shri Krishna'},{id:'harekrishna',hi:'हरे कृष्ण',en:'Hare Krishna'},
+    {id:'ram',hi:'राम',en:'Ram'},{id:'sitaram',hi:'सीता राम',en:'Sita Ram'},{id:'jaishriram',hi:'जय श्री राम',en:'Jai Shri Ram'},
+    {id:'hanuman',hi:'जय हनुमान',en:'Jai Hanuman'},{id:'shiv',hi:'ॐ नमः शिवाय',en:'Om Namah Shivaya'},
+    {id:'ganesh',hi:'गणपति बप्पा',en:'Ganpati Bappa'},{id:'durga',hi:'जय माता दी',en:'Jai Mata Di'},
+    {id:'lakshmi',hi:'श्री लक्ष्मी',en:'Shri Lakshmi'},{id:'saraswati',hi:'माँ सरस्वती',en:'Maa Saraswati'},
+    {id:'sita',hi:'सीता माता',en:'Sita Mata'},{id:'vishnu',hi:'ॐ नमो नारायणाय',en:'Om Namo Narayanaya'},
+    {id:'vitthal',hi:'जय जय विट्ठल',en:'Jai Vitthal'}];
+  // flowers dear to each deity
+  var FL={radha:['🪷','🌹','🌸'],radhe:['🪷','🌹','🌸'],radharani:['🪷','🌹','🌸'],jairadhe:['🪷','🌹','🌸'],radhavallabh:['🪷','🌹'],
+    radhakrishna:['🪷','🌼','🌹'],krishna:['🌼','🌿','🪷'],harekrishna:['🌼','🌿'],ram:['🌼','🪷'],sitaram:['🌼','🪷','🌸'],jaishriram:['🌼','🪷'],
+    hanuman:['🌺','🌼'],shiv:['🍃','💮','🌼'],ganesh:['🌺','🌼'],durga:['🌺','🌹'],lakshmi:['🪷'],saraswati:['🪷','💮','🌼'],
+    sita:['🌸','🪷'],vishnu:['🌿','🪷','🌼'],vitthal:['🌿','🌼']};
+  var KEY='naamjap.v1';
+  var st={sel:'radha',custom:[],data:{},days:{},voice:true,vibMala:true,vibTap:false};
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&typeof p==='object')st=Object.assign(st,p);}}catch(e){}
+  if(!st.days)st.days={};
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+  var $=function(i){return document.getElementById(i)};
+  function all(){return BASE.concat(st.custom);}
+  function cur(){var a=all();for(var i=0;i<a.length;i++)if(a[i].id===st.sel)return a[i];st.sel='radha';return a[0];}
+  function dd(id){id=id||cur().id;if(!st.data[id])st.data[id]={c:0,m:0};return st.data[id];}
+  function key(dt){dt=dt||new Date();var m=dt.getMonth()+1,d=dt.getDate();return dt.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(d<10?'0':'')+d;}
+  function day(k){k=k||key();if(!st.days[k])st.days[k]={j:0,s:0};return st.days[k];}
+  function fmt(s){s=Math.floor(s||0);var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,z=function(n){return(n<10?'0':'')+n};return z(h)+':'+z(m)+':'+z(x);}
+  function num(n){try{return n.toLocaleString('en-IN');}catch(e){return ''+n;}}
+  function buzz(p){try{if(navigator.vibrate)navigator.vibrate(p);}catch(e){}}
+  function speak(t){
+    if(!st.voice||!window.speechSynthesis)return;
+    try{var ss=window.speechSynthesis;ss.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';u.rate=.85;
+      var v=ss.getVoices().filter(function(x){return /^hi/i.test(x.lang)})[0];if(v)u.voice=v;ss.speak(u);}catch(e){}
+  }
+  // flowers
+  function bloom(n){
+    var set=FL[cur().id]||['🌸','🌼','🪷'],box=$('fl');
+    for(var i=0;i<n;i++){
+      var s=document.createElement('span');s.className='f';s.textContent=set[Math.floor(Math.random()*set.length)];
+      var burst=n>1;
+      s.style.setProperty('--dx',((Math.random()-.5)*(burst?340:150))+'px');
+      s.style.setProperty('--dy',-(burst?60+Math.random()*220:110+Math.random()*90)+'px');
+      s.style.setProperty('--r',((Math.random()-.5)*160)+'deg');
+      s.style.fontSize=(burst?1.5+Math.random():1.8+Math.random()*.8)+'rem';
+      s.style.animationDelay=(burst?Math.random()*.35:0)+'s';
+      s.addEventListener('animationend',function(){this.remove()});
+      box.appendChild(s);
+    }
+  }
+  // timer
+  var T={on:false,last:0,iv:null,sess:0,start:null,lastTap:0};
+  function startT(){if(T.on)return;T.on=true;T.last=Date.now();if(!T.start)T.start=new Date();T.iv=setInterval(tick,1000);renderT();}
+  function stopT(){if(!T.on)return;tick(true);T.on=false;clearInterval(T.iv);save();renderT();}
+  function tick(quiet){
+    var n=Date.now(),dt=Math.min((n-T.last)/1000,60);T.last=n;T.sess+=dt;day().s+=dt;
+    if(!quiet&&n-T.lastTap>120000){stopT();$('toast').textContent='Timer paused after 2 minutes without a jap';return;}
+    if(Math.floor(T.sess)%5===0)save();renderT();renderStats();
+  }
+  function renderT(){
+    $('tm').textContent=fmt(T.sess);$('tbtn').textContent=T.on?'Pause':(T.start?'Resume':'Start');
+    $('since').textContent=T.start?('Started at '+T.start.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})+(T.on?'':' · paused')):'Timer starts with your first jap';
+  }
+  $('tbtn').onclick=function(){if(T.on)stopT();else{T.lastTap=Date.now();startT();}};
+  // render
+  function renderNames(){
+    var box=$('names');box.innerHTML='';
+    all().forEach(function(n){
+      var b=document.createElement('button');b.className='chip';b.type='button';b.setAttribute('aria-pressed',n.id===st.sel);
+      var bi=document.createElement('b');bi.textContent=n.hi;var sm=document.createElement('small');sm.textContent=n.en||'';
+      b.appendChild(bi);b.appendChild(sm);
+      b.onclick=function(){st.sel=n.id;save();render();$('toast').textContent='';bloom(5);};
+      box.appendChild(b);
+    });
+  }
+  function renderStats(){
+    var tj=0,tm=0,ts=0,k;
+    all().forEach(function(n){var x=dd(n.id);tj+=x.m*108+x.c;tm+=x.m;});
+    for(k in st.days)ts+=st.days[k].s||0;
+    var t=day();
+    $('sTodayJ').textContent=num(t.j);$('sTodayT').textContent=fmt(t.s);
+    $('sTotalJ').textContent=num(tj);$('sTotalT').textContent=fmt(ts);$('sMalas').textContent=num(tm);
+    var streak=0,dt=new Date();if(!(st.days[key(dt)]&&st.days[key(dt)].j>0))dt.setDate(dt.getDate()-1);
+    while(st.days[key(dt)]&&st.days[key(dt)].j>0){streak++;dt.setDate(dt.getDate()-1);}
+    $('sStreak').textContent=streak;
+  }
+  function renderBars(){
+    var box=$('bars');box.innerHTML='';var arr=[],mx=1,i;
+    for(i=6;i>=0;i--){var dt=new Date();dt.setDate(dt.getDate()-i);var j=(st.days[key(dt)]||{j:0}).j;mx=Math.max(mx,j);arr.push({l:dt.toLocaleDateString('en-IN',{weekday:'short'}),j:j});}
+    arr.forEach(function(a){var c=document.createElement('div');c.className='bar';var v=document.createElement('span');v.textContent=a.j||'';
+      var b=document.createElement('i');b.style.height=Math.max(3,a.j/mx*72)+'px';var l=document.createElement('span');l.textContent=a.l;
+      c.appendChild(v);c.appendChild(b);c.appendChild(l);box.appendChild(c);});
+  }
+  function renderList(){
+    var box=$('list');box.innerHTML='';
+    var arr=all().map(function(n){var x=dd(n.id);return{n:n,t:x.m*108+x.c,m:x.m};}).filter(function(a){return a.t>0}).sort(function(a,b){return b.t-a.t});
+    if(!arr.length){var e=document.createElement('div');e.className='li';e.textContent='Your first jap will appear here.';box.appendChild(e);return;}
+    arr.forEach(function(a){var r=document.createElement('div');r.className='li';var l=document.createElement('span');l.textContent=a.n.hi;
+      var v=document.createElement('span');v.textContent=num(a.t)+' · '+a.m+' mala';r.appendChild(l);r.appendChild(v);box.appendChild(r);});
+  }
+  function render(){
+    var n=cur(),x=dd();renderNames();
+    var nm=$('nm');nm.textContent=n.hi;nm.style.fontSize=n.hi.length<=6?'2.1rem':(n.hi.length<=11?'1.6rem':'1.35rem');
+    $('en').textContent=n.en||'';$('cnum').textContent=x.c;
+    var len=2*Math.PI*57;$('prog').setAttribute('stroke-dasharray',(len*x.c/108)+' '+len);
+    $('voice').checked=!!st.voice;$('vibMala').checked=!!st.vibMala;$('vibTap').checked=!!st.vibTap;
+    try{$('date').textContent=new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){$('date').textContent=new Date().toDateString();}
+    renderT();renderStats();renderBars();renderList();
+  }
+  function pop(n){
+    var b=$('cnum');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+    var s=document.createElement('span');s.className='bub';s.textContent=n;
+    s.style.setProperty('--bx',((Math.random()-.5)*90)+'px');
+    s.addEventListener('animationend',function(){this.remove()});$('fl').appendChild(s);
+  }
+  // ===== Hindu Panchang: computed from sun and moon positions (Lahiri ayanamsa, amanta months) =====
+  var R=Math.PI/180;
+  function nrm(a){a%=360;return a<0?a+360:a;}
+  function dv(n){return (''+n).replace(/\d/g,function(c){return '०१२३४५६७८९'[c]});}
+  function hm(ms){return new Date(ms).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});}
+  function pos(ms){
+    var d=ms/86400000+2440587.5-2451545,g=(357.528+0.9856003*d)*R,
+    s=nrm(280.460+0.9856474*d+1.915*Math.sin(g)+0.020*Math.sin(2*g)),
+    Mm=(134.963+13.064993*d)*R,D=(297.850+12.190749*d)*R,F=(93.272+13.229350*d)*R,Ms=(357.529+0.98560028*d)*R,
+    m=nrm(218.316+13.176396*d+6.289*Math.sin(Mm)+1.274*Math.sin(2*D-Mm)+0.658*Math.sin(2*D)+0.214*Math.sin(2*Mm)-0.186*Math.sin(Ms)-0.114*Math.sin(2*F)+0.059*Math.sin(2*D-2*Mm)+0.057*Math.sin(2*D-Mm-Ms)+0.053*Math.sin(2*D+Mm)+0.046*Math.sin(2*D-Ms)+0.041*Math.sin(Mm-Ms)-0.035*Math.sin(D)-0.030*Math.sin(Mm+Ms)),
+    a=23.853+d/365.25*0.013972;
+    return{s:nrm(s-a),m:nrm(m-a),e:nrm(m-s)};
+  }
+  var TN=['प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पंचमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी'];
+  var NK=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','आश्लेषा','मघा','पूर्व फाल्गुनी','उत्तर फाल्गुनी','हस्त','चित्रा','स्वाती','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढ़ा','उत्तराषाढ़ा','श्रवण','धनिष्ठा','शतभिषा','पूर्वभाद्रपद','उत्तरभाद्रपद','रेवती'];
+  var YG=['विष्कुम्भ','प्रीति','आयुष्मान','सौभाग्य','शोभन','अतिगण्ड','सुकर्मा','धृति','शूल','गण्ड','वृद्धि','ध्रुव','व्याघात','हर्षण','वज्र','सिद्धि','व्यतीपात','वरीयान','परिघ','शिव','सिद्ध','साध्य','शुभ','शुक्ल','ब्रह्म','ऐन्द्र','वैधृति'];
+  var KR=['बव','बालव','कौलव','तैतिल','गर','वणिज','विष्टि (भद्रा)'],KF=['शकुनि','चतुष्पाद','नाग'];
+  var MN=['चैत्र','वैशाख','ज्येष्ठ','आषाढ़','श्रावण','भाद्रपद','आश्विन','कार्तिक','मार्गशीर्ष','पौष','माघ','फाल्गुन'];
+  var WD=['रविवार','सोमवार','मंगलवार','बुधवार','गुरुवार','शुक्रवार','शनिवार'],WS=['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'],PK=['शुक्ल','कृष्ण'];
+  // key = month index - tithi index (0-14 shukla, 15-29 krishna; 14 purnima, 29 amavasya)
+  var FV={'0-0':'गुड़ी पड़वा · नव संवत्सर','0-8':'राम नवमी','0-14':'हनुमान जयंती','0-15':'रंगवाली होली','1-2':'अक्षय तृतीया','1-13':'नृसिंह जयंती','1-14':'बुद्ध पूर्णिमा','2-9':'गंगा दशहरा','2-10':'निर्जला एकादशी','2-29':'वट सावित्री','3-1':'जगन्नाथ रथ यात्रा','3-10':'देवशयनी एकादशी','3-14':'गुरु पूर्णिमा','4-4':'नाग पंचमी','4-14':'रक्षा बंधन','4-22':'श्री कृष्ण जन्माष्टमी','5-2':'हरतालिका तीज','5-3':'गणेश चतुर्थी','5-7':'राधा अष्टमी (श्री राधा जयंती)','5-13':'अनंत चतुर्दशी','6-0':'शारदीय नवरात्रि आरंभ','6-7':'दुर्गा अष्टमी','6-8':'महानवमी','6-9':'विजयादशमी (दशहरा)','6-14':'शरद पूर्णिमा','6-18':'करवा चौथ','6-22':'अहोई अष्टमी','6-27':'धनतेरस','6-28':'नरक चतुर्दशी','6-29':'दीपावली · लक्ष्मी पूजन','7-0':'गोवर्धन पूजा','7-1':'भाई दूज','7-5':'छठ पूजा','7-8':'अक्षय नवमी','7-10':'देवउठनी एकादशी','7-14':'कार्तिक पूर्णिमा · देव दीपावली','8-4':'विवाह पंचमी','8-10':'गीता जयंती · मोक्षदा एकादशी','8-14':'दत्तात्रेय जयंती','9-29':'मौनी अमावस्या','10-4':'बसंत पंचमी · सरस्वती पूजा','10-6':'रथ सप्तमी','10-14':'माघ पूर्णिमा','10-28':'महाशिवरात्रि','11-10':'आमलकी एकादशी','11-14':'होलिका दहन'};
+  var RC={3:'विनायक चतुर्थी',10:'एकादशी व्रत',12:'प्रदोष व्रत',14:'पूर्णिमा',18:'संकष्टी चतुर्थी',25:'एकादशी व्रत',27:'प्रदोष व्रत',28:'मासिक शिवरात्रि',29:'अमावस्या'};
+  function info(ms){
+    var p=pos(ms),t=Math.floor(p.e/12),k=Math.floor(p.e/6),i,e,t0=ms;
+    e=pos(t0).e;t0-=e/12.19*86400000;
+    for(i=0;i<3;i++){e=pos(t0).e;if(e>180)e-=360;t0-=e/12.19*86400000;}
+    var mi=(Math.floor(pos(t0).s/30)+1)%12,dt=new Date(ms),y=dt.getFullYear(),gm=dt.getMonth()+1;
+    return{t:t,tn:t%15,pk:t<15?0:1,tname:t===14?'पूर्णिमा':(t===29?'अमावस्या':TN[t%15]),nk:Math.floor(p.m/(360/27)),yg:Math.floor(nrm(p.s+p.m)/(360/27)),
+      kn:k===0?'किंस्तुघ्न':(k<57?KR[(k-1)%7]:KF[k-57]),mi:mi,vs:mi<=8?y+57:(mi===9&&gm>=11?y+57:y+56)};
+  }
+  function tEnd(ms){
+    var t=Math.floor(pos(ms).e/12),a=ms,b=ms,i,m;
+    for(i=0;i<200;i++){b=a+900000;if(Math.floor(pos(b).e/12)!==t)break;a=b;}
+    for(i=0;i<14;i++){m=(a+b)/2;if(Math.floor(pos(m).e/12)===t)a=m;else b=m;}
+    return b;
+  }
+  function fest(i){return{major:FV[i.mi+'-'+i.t]||'',minor:RC[i.t]||''};}
+  function six(dt){return new Date(dt.getFullYear(),dt.getMonth(),dt.getDate(),6).getTime();}
+  function pcard(){
+    var now=Date.now(),i=info(now),e=tEnd(now),td=new Date(),u=info(six(td)),f=fest(u);
+    $('pcard').innerHTML='<div class="big">विक्रम संवत '+dv(i.vs)+' · '+MN[i.mi]+' मास</div>'+
+      '<div class="big" style="font-size:1.1rem">'+PK[i.pk]+' पक्ष · '+i.tname+'</div>'+
+      '<div class="sm">तिथि '+(key(new Date(e))===key(td)?'आज ':'कल ')+hm(e)+' तक</div>'+
+      (f.major?'<div class="fest">'+f.major+'</div>':'')+(f.minor?'<div class="sm">'+f.minor+'</div>':'')+
+      '<div class="pg"><div><span>वार</span>'+WD[td.getDay()]+'</div><div><span>नक्षत्र</span>'+NK[i.nk]+'</div><div><span>योग</span>'+YG[i.yg]+'</div><div><span>करण</span>'+i.kn+'</div><div><span>शक संवत</span>'+dv(i.vs-135)+'</div><div><span>सूर्योदय तिथि</span>'+u.tname+'</div></div>';
+    $('hdate').textContent='विक्रम संवत '+dv(i.vs)+' · '+MN[i.mi]+' '+PK[i.pk]+' '+i.tname;
+  }
+  var cal={y:0,m:0,sel:''};
+  function detail(dt,i){
+    var f=fest(i);
+    $('cdet').innerHTML='<div class="big" style="font-size:1.15rem">'+dt.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</div>'+
+      '<div class="sm">विक्रम संवत '+dv(i.vs)+' · '+MN[i.mi]+' '+PK[i.pk]+' '+i.tname+'</div>'+
+      '<div class="sm">नक्षत्र '+NK[i.nk]+' · योग '+YG[i.yg]+' · करण '+i.kn+'</div>'+
+      (f.major?'<div class="fest">'+f.major+'</div>':'')+(f.minor?'<div class="sm">'+f.minor+'</div>':'');
+  }
+  function renderCal(){
+    var g=$('cg'),first=new Date(cal.y,cal.m,1),n=new Date(cal.y,cal.m+1,0).getDate(),tk=key(),ms=[],i;
+    g.innerHTML='';$('cdet').textContent='किसी तारीख पर टैप करें';
+    for(i=0;i<7;i++){var h=document.createElement('div');h.className='w';h.textContent=WS[i];g.appendChild(h);}
+    for(i=0;i<first.getDay();i++)g.appendChild(document.createElement('div'));
+    for(i=1;i<=n;i++)(function(dn){
+      var dt=new Date(cal.y,cal.m,dn,6),inf=info(dt.getTime()),f=fest(inf),k=key(dt),b=document.createElement('button');
+      b.type='button';
+      b.className='dc'+(dt.getDay()===0?' sun':'')+(inf.t===14?' pur':'')+(inf.t===29?' ama':'')+(inf.tn===10?' ek':'')+(f.major?' fs':'')+(k===tk?' today':'')+(k===cal.sel?' sel':'');
+      b.innerHTML='<b>'+dn+'</b><small>'+(inf.t===14?'पू':inf.t===29?'अ':(inf.pk?'कृ':'शु')+dv(inf.tn+1))+'</small>';
+      b.setAttribute('aria-label',dn+' '+MN[inf.mi]+' '+PK[inf.pk]+' '+inf.tname+(f.major?' '+f.major:''));
+      b.onclick=function(){cal.sel=k;renderCal();};
+      g.appendChild(b);
+      if(ms[ms.length-1]!==MN[inf.mi])ms.push(MN[inf.mi]);
+      if(k===cal.sel)detail(dt,inf);
+    })(i);
+    $('cTitle').innerHTML=first.toLocaleDateString('hi-IN',{month:'long',year:'numeric'})+'<small>'+ms.join(' – ')+'</small>';
+  }
+  var lastK='';
+  function refreshP(){
+    var k=key();pcard();
+    if(k!==lastK){if(lastK)render();lastK=k;var t=new Date();cal.y=t.getFullYear();cal.m=t.getMonth();cal.sel=k;renderCal();}
+  }
+  function initPanchang(){
+    $('pPrev').onclick=function(){cal.m--;if(cal.m<0){cal.m=11;cal.y--;}renderCal();};
+    $('pNext').onclick=function(){cal.m++;if(cal.m>11){cal.m=0;cal.y++;}renderCal();};
+    refreshP();setInterval(refreshP,60000);
+    document.addEventListener('visibilitychange',function(){if(!document.hidden)refreshP();});
+  }
+  var last=null;
+  $('tap').addEventListener('click',function(){
+    var x=dd(),n=cur();x.c++;var shown=x.c;last='tap';day().j++;T.lastTap=Date.now();startT();pop(shown);
+    if(x.c>=108){
+      x.c=0;x.m++;last='mala';
+      if(st.vibMala)buzz([300,120,300,120,500]);
+      $('toast').textContent='Mala '+x.m+' complete — '+n.hi+' 🙏';bloom(18);
+      var dl=$('dial');dl.classList.remove('flash');void dl.offsetWidth;dl.classList.add('flash');
+    }else{if(st.vibTap)buzz(15);if(x.c===1)$('toast').textContent='';bloom(1);}
+    speak(n.hi);save();render();
+  });
+  $('undo').onclick=function(){
+    var x=dd();
+    if(last==='mala'){x.m=Math.max(0,x.m-1);x.c=107;}else if(x.c>0){x.c--;}else if(x.m>0){x.m--;x.c=107;}else return;
+    var t=day();t.j=Math.max(0,t.j-1);last=null;$('toast').textContent='';save();render();
+  };
+  var rt=null;
+  $('reset').onclick=function(){
+    var b=$('reset');
+    if(rt){clearTimeout(rt);rt=null;var x=dd();var t=day();t.j=Math.max(0,t.j-(x.m*108+x.c));st.data[cur().id]={c:0,m:0};b.textContent='Reset this name';save();render();return;}
+    b.textContent='Tap again to confirm';rt=setTimeout(function(){rt=null;b.textContent='Reset this name';},3000);
+  };
+  $('voice').onchange=function(){st.voice=this.checked;if(!this.checked&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}save();if(this.checked)speak(cur().hi);};
+  $('vibMala').onchange=function(){st.vibMala=this.checked;save();if(this.checked)buzz(80);};
+  $('vibTap').onchange=function(){st.vibTap=this.checked;save();};
+  function addName(){var v=$('newName').value.trim();if(!v)return;var id='c'+Date.now();st.custom.push({id:id,hi:v,en:'My name'});st.sel=id;$('newName').value='';save();render();}
+  $('addBtn').onclick=addName;
+  $('newName').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addName();}});
+  document.addEventListener('visibilitychange',function(){if(document.hidden)save();});
+  if(!window.speechSynthesis){$('voice').disabled=true;$('voice').parentNode.style.opacity=.5;}
+  render();
+  initPanchang();
+})();
+</script>
+</body>
+</html>
