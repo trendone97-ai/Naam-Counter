@@ -5,6 +5,13 @@
 <title>Naam Jap Counter | नाम जप</title>
 <meta name="claude:search" content="A divine Naam Jap and mala counter. Tap to chant a Hindu deity’s name such as Radha Rani, Krishna, Ram, Shiva or Hanuman: flowers special to that deity bloom on every tap, the name glows inside a pink ring, an optional voice speaks the name, and the phone vibrates after each mala of 108. Shows a live jap timer, a Hindu Panchang calendar (tithi, paksha, nakshatra, Vikram Samvat, festivals), daily and total statistics. Warm saffron, gold and lotus-pink look.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6336c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Naam Jap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Mukta:wght@400;600&display=swap">
 <style>
 :root{
@@ -100,6 +107,9 @@ h2{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:1.25rem;c
 .add input{flex:1;min-width:0;font:inherit;padding:9px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .note{color:var(--muted);font-size:.8rem;text-align:center;margin-top:14px}
 @media (prefers-reduced-motion:reduce){.f{animation-duration:.6s;--dx:0px!important;--dy:-30px!important}.flash{animation:none}.tap{transition:none}}
+#installBtn{display:block;margin:0 auto 10px;border:0;color:#fff;font-weight:600;background:linear-gradient(90deg,var(--gold),var(--lotus));box-shadow:0 4px 14px rgba(214,51,108,.35)}
+#installBtn[hidden],#instHint[hidden]{display:none}
+#instHint{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -107,6 +117,8 @@ h2{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:1.25rem;c
   <h1>🪷 नाम जप 🪷</h1>
   <p class="date" id="date"></p>
   <p class="hd" id="hdate"></p>
+  <button class="s inst" id="installBtn" type="button" hidden>📲 Install this app on your phone</button>
+  <p class="note" id="instHint" hidden></p>
   <div class="names" id="names" role="group" aria-label="Choose a name to chant"></div>
 
   <div class="dial" id="dial">
@@ -393,6 +405,19 @@ h2{font-family:"Tiro Devanagari Hindi",serif;font-weight:400;font-size:1.25rem;c
   if(!window.speechSynthesis){$('voice').disabled=true;$('voice').parentNode.style.opacity=.5;}
   render();
   initPanchang();
+  // ===== Install as an app (PWA) =====
+  (function(){
+    var dp=null,ib=$('installBtn'),ih=$('instHint'),
+        standalone=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true,
+        ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    if(standalone)return;
+    window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ih.hidden=true;ib.hidden=false;});
+    ib.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.hidden=true;}).catch(function(){});};
+    window.addEventListener('appinstalled',function(){ib.hidden=true;ih.hidden=true;});
+    if(ios){ih.textContent='To install on iPhone: tap the Share icon in Safari, then choose “Add to Home Screen”.';ih.hidden=false;}
+    else setTimeout(function(){if(!dp&&ib.hidden){ih.textContent='To install: open your browser menu (⋮) and choose “Install app” or “Add to Home screen”.';ih.hidden=false;}},3000);
+  })();
+  if('serviceWorker' in navigator)window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
 })();
 </script>
 </body>
